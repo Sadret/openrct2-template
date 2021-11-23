@@ -1,0 +1,18 @@
+INIT TEMPLATE:
+- main.ts
+- package.json
+- readme
+
+ON UPDATE:
+- add to changelog
+- (add to readme)
+
+ON RELEASE:
+- increment version in
+  - package.json
+  - main.ts
+  - changelog
+- add date to changelog
+- build release, check if working properly
+- commit -m "release ?.?.?", push
+- add release, include release file
