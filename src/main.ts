@@ -1,5 +1,5 @@
 /*****************************************************************************
- * Copyright (c) 2021 Sadret
+ * Copyright (c) 2022 Sadret
  *
  * The OpenRCT2 plug-in "Template" is licensed
  * under the GNU General Public License version 3.
@@ -13,5 +13,6 @@ registerPlugin({
     type: "local",
     licence: "GPL-3.0",
     minApiVersion: 0,
+    targetApiVersion: 77,
     main: () => { },
 });

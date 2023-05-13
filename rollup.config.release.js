@@ -3,9 +3,8 @@ import {
 	version
 } from './package.json';
 
-import {
-	terser
-} from "rollup-plugin-terser";
+import resolve from "@rollup/plugin-node-resolve";
+import terser from '@rollup/plugin-terser';
 import typescript from "@rollup/plugin-typescript";
 
 export default {
@@ -15,10 +14,11 @@ export default {
 		file: `./build/${name}-${version}.js`,
 	},
 	plugins: [
+		resolve(),
 		typescript(),
 		terser({
 			format: {
-				preamble: "// Copyright (c) 2021 Sadret",
+				preamble: "// Copyright (c) 2023 Sadret",
 			},
 		}),
 	],

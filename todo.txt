@@ -2,6 +2,9 @@ INIT TEMPLATE:
 - main.ts
 - package.json
 - readme
+- git init
+- git info exclude
+- git commit initial
 
 ON UPDATE:
 - add to changelog
