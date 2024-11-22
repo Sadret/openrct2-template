@@ -70,7 +70,7 @@ try {
     execSync("git init", { cwd: newProjectDir, stdio: "inherit" });
     const gitExcludePath = path.join(newProjectDir, ".git", "info", "exclude");
     fs.appendFileSync(gitExcludePath, "*.bat\n");
-    fs.appendFileSync(gitExcludePath, "todo.txt\n");
+    fs.appendFileSync(gitExcludePath, "notes.txt\n");
 
     // install dependencies
     console.log("Installing dependencies...");
