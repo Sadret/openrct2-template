@@ -1,11 +1,3 @@
-INIT TEMPLATE:
-- main.ts
-- package.json
-- readme
-- git init
-- git info exclude
-- git commit initial
-
 ON UPDATE:
 - add to changelog
 - (add to readme)
@@ -15,6 +7,7 @@ ON RELEASE:
   - package.json
   - main.ts
   - changelog
+  - rollup.config.release.js
 - add date to changelog
 - build release, check if working properly
 - commit -m "release ?.?.?", push
