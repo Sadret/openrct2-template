@@ -1,14 +1,12 @@
-ON UPDATE:
-- add to changelog
-- (add to readme)
+DEVELOPMENT WORKFLOW
 
-ON RELEASE:
-- increment version in
-  - package.json
-  - main.ts
-  - changelog
-  - readme
-- add date to changelog
-- build release, check if working properly (also updates third_party_licence.txt)
-- commit -m "release ?.?.?", push
-- add release, include release file
+1. Implement and test: npm run build-develop, then copy build/openrct2-{ID}-develop.js into the plugin folder.
+   {BUILD_SCRIPT} builds it and copies it into {PLUGIN_FOLDER}.
+2. Finish a feature: add it to changelog.txt under "Unreleased", update readme.md and other documentation, commit.
+3. Publish a new version: npm version patch|minor|major (first release: major), then git push --follow-tags.
+   {RELEASE_SCRIPT} runs both commands, with the same argument.
+   Then create the GitHub release for the new tag and attach build/openrct2-{ID}-?.?.?.js.
+
+npm version stops if changelog.txt has no changes under "Unreleased". Otherwise it increments the version,
+dates the changelog, updates the version in the readme, builds, commits and tags.
+Afterwards, changelog.txt has a new "Unreleased" entry, which goes into the next commit.

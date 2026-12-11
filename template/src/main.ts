@@ -7,7 +7,7 @@
 
 registerPlugin({
     name: "{ID}",
-    version: "1.0.0",
+    version: __VERSION__,
     authors: [
         "{AUTHOR}",
     ],

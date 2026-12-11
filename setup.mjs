@@ -18,8 +18,24 @@ const repoDir = path.dirname(fileURLToPath(import.meta.url));
 const templateDir = path.join(repoDir, "template");
 
 for (const key of Object.keys(config))
-    if (!["author", "githubUser", "pluginFolder"].includes(key))
+    if (!["author", "githubUser", "pluginFolder", "scripts", "gitExclude"].includes(key))
         console.warn(`Unknown setting in config.mjs: ${key}`);
+
+// file extensions of the helper scripts for each value of the setting scripts
+const scriptTypes = { bat: ["bat"], sh: ["sh"], both: ["bat", "sh"] };
+if (config.scripts != null && !Object.hasOwn(scriptTypes, config.scripts)) {
+    console.error(`Invalid setting in config.mjs: scripts must be "bat", "sh", "both" or null.`);
+    process.exit(1);
+}
+// the build scripts copy into pluginFolder, so they need it
+const scripts = (scriptTypes[config.scripts] ?? []).flatMap(type =>
+    [...(config.pluginFolder ? [`build.${type}`] : []), `release.${type}`]);
+
+const gitExclude = config.gitExclude ?? [];
+if (!Array.isArray(gitExclude) || !gitExclude.every(pattern => typeof pattern === "string")) {
+    console.error("Invalid setting in config.mjs: gitExclude must be a list of strings or null.");
+    process.exit(1);
+}
 
 /*
  * GET PROJECT INFORMATION
@@ -45,6 +61,9 @@ if (fs.existsSync(projectDir)) {
     process.exit(1);
 }
 
+// e.g. "build.bat or build.sh", or null without such scripts
+const scriptNames = base => scripts.filter(file => file.startsWith(`${base}.`)).join(" or ") || null;
+
 // a line that contains a placeholder without a value is removed
 const values = {
     NAME: name,
@@ -53,6 +72,8 @@ const values = {
     AUTHOR: config.author,
     GITHUB_USER: config.githubUser,
     PLUGIN_FOLDER: config.pluginFolder,
+    BUILD_SCRIPT: scriptNames("build"),
+    RELEASE_SCRIPT: scriptNames("release"),
 };
 const placeholder = new RegExp(`\\{(${Object.keys(values).join("|")})\\}`, "g");
 
@@ -61,21 +82,31 @@ const placeholder = new RegExp(`\\{(${Object.keys(values).join("|")})\\}`, "g");
  */
 
 // copies all template files into the project folder, except files that are generated when testing the template
+// and helper scripts (with their files) that the setting scripts does not ask for
 function copyTemplate() {
     fs.cpSync(templateDir, projectDir, {
         recursive: true, filter: src => {
-            switch (path.relative(templateDir, src)) {
+            const file = path.relative(templateDir, src);
+            switch (file) {
                 case "node_modules":
                 case "build":
                 case "package-lock.json":
                     return false;
                 case "build.bat":
-                    return !!config.pluginFolder;
+                case "build.sh":
+                case "release.bat":
+                case "release.sh":
+                    return scripts.includes(file);
+                case ".gitattributes": // keeps LF line endings in shell scripts
+                    return scripts.some(script => script.endsWith(".sh"));
                 default:
                     return true;
             }
         },
     });
+    for (const file of scripts)
+        if (file.endsWith(".sh"))
+            fs.chmodSync(path.join(projectDir, file), 0o755);
 }
 
 function fillInPlaceholders(dir) {
@@ -109,12 +140,14 @@ try {
     console.log("Filling in placeholders...");
     fillInPlaceholders(projectDir);
 
-    // initialise git repository, notes.txt is for private notes and build.bat contains a local path
+    // initialise git repository and exclude the files in gitExclude
     console.log("Initialising git repository...");
     execSync("git init", { cwd: projectDir, stdio: "inherit" });
-    const gitExcludePath = path.join(projectDir, ".git", "info", "exclude");
-    fs.appendFileSync(gitExcludePath, "*.bat\n");
-    fs.appendFileSync(gitExcludePath, "notes.txt\n");
+    if (gitExclude.length) {
+        const gitExcludePath = path.join(projectDir, ".git", "info", "exclude");
+        fs.mkdirSync(path.dirname(gitExcludePath), { recursive: true });
+        fs.appendFileSync(gitExcludePath, gitExclude.map(pattern => `${pattern}\n`).join(""));
+    }
 
     // update dependencies, but not to new major versions
     console.log("Updating dependencies...");
@@ -130,8 +163,10 @@ try {
 
     // done
     console.log(`\nProject setup complete: ${projectDir}`);
-    if (config.pluginFolder)
-        console.log(`Run build.bat to build the plug-in and move it into ${config.pluginFolder}.`);
+    if (values.BUILD_SCRIPT)
+        console.log(`Run ${values.BUILD_SCRIPT} to build the plug-in and copy the development file into ${config.pluginFolder}.`);
+    else
+        console.log(`To try the plug-in, copy build/openrct2-${id}-develop.js into the plugin folder of OpenRCT2.`);
     console.log("You may want to add and commit now.");
 
 } catch (error) {

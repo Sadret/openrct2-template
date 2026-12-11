@@ -29,7 +29,8 @@ export default ({ configRelease: release = false }) => ({
 		file: `./build/openrct2-{ID}-${release ? version : "develop"}.js`,
 	},
 	plugins: [
-		esbuild({ target }),
+		// __VERSION__ in the source code is replaced by the version from package.json, see src/globals.d.ts
+		esbuild({ target, define: { __VERSION__: JSON.stringify(version) } }),
 		resolve(),
 		...release ? [
 			terser(),
