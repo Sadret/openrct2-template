@@ -3,12 +3,11 @@ import * as fs from "fs";
 import * as readline from "node:readline/promises";
 import * as path from "path";
 import { fileURLToPath } from "url";
+import config from "./config.mjs";
 
 /*
- * Creates a new OpenRCT2 plug-in project from the files in ./template, see readme.md.
- *
- * Usage: node setup.mjs [config file]
- * The config file defaults to ./config.json.
+ * Creates a new OpenRCT2 plug-in project from the files in ./template, with the settings from ./config.mjs.
+ * Usage: node setup.mjs, see readme.md.
  *
  * New projects get the newest minor and patch versions of all packages automatically.
  * Major versions need manual testing, so update them in the template:
@@ -18,22 +17,9 @@ import { fileURLToPath } from "url";
 const repoDir = path.dirname(fileURLToPath(import.meta.url));
 const templateDir = path.join(repoDir, "template");
 
-/*
- * READ CONFIG
- */
-
-const configFile = path.resolve(process.argv[2] ?? path.join(repoDir, "config.json"));
-const config = JSON.parse(fs.readFileSync(configFile, "utf-8"));
 for (const key of Object.keys(config))
-    if (!["author", "githubUser", "pluginFolder", "customFiles"].includes(key))
-        console.warn(`Unknown setting in ${configFile}: ${key}`);
-
-// a relative path is relative to the config file
-const customDir = config.customFiles && path.resolve(path.dirname(configFile), config.customFiles);
-if (customDir && !fs.existsSync(customDir)) {
-    console.error(`The folder with custom files does not exist: ${customDir}`);
-    process.exit(1);
-}
+    if (!["author", "githubUser", "pluginFolder"].includes(key))
+        console.warn(`Unknown setting in config.mjs: ${key}`);
 
 /*
  * GET PROJECT INFORMATION
@@ -74,11 +60,11 @@ const placeholder = new RegExp(`\\{(${Object.keys(values).join("|")})\\}`, "g");
  * HELPER FUNCTIONS
  */
 
-// copies all files from dir into the project folder, except files that are generated when testing the template
-function copyFiles(dir) {
-    fs.cpSync(dir, projectDir, {
+// copies all template files into the project folder, except files that are generated when testing the template
+function copyTemplate() {
+    fs.cpSync(templateDir, projectDir, {
         recursive: true, filter: src => {
-            switch (path.relative(dir, src)) {
+            switch (path.relative(templateDir, src)) {
                 case "node_modules":
                 case "build":
                 case "package-lock.json":
@@ -115,11 +101,9 @@ function fillInPlaceholders(dir) {
 
 try {
 
-    // copy template, then custom files, which replace template files with the same path
+    // copy template
     console.log("Copying project files...");
-    copyFiles(templateDir);
-    if (customDir)
-        copyFiles(customDir);
+    copyTemplate();
 
     // replace placeholders
     console.log("Filling in placeholders...");
