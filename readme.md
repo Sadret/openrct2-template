@@ -58,7 +58,7 @@ The files in `template/` are copied into every new project. Change them as you l
 - `src/main.ts`: your usual starting code
 - the licence, see [Opinions and Assumptions](#opinions-and-assumptions)
 
-[My own changes](https://github.com/Sadret/openrct2-template/compare/master...personal) are an example.
+[My own changes](https://github.com/Sadret/openrct2-template/compare/main...personal) are an example.
 
 The script replaces these placeholders in all copied text files:
 
@@ -85,7 +85,7 @@ The settings in `config.mjs` are separated by blank lines, so that new settings 
 
 If you publish your clone, your settings become public, too. Check whether `pluginFolder` contains your user name.
 
-I keep my settings and changes on the branch [`personal`](https://github.com/Sadret/openrct2-template/tree/personal). It is checked out in a second folder with `git worktree add ../openrct2-template-personal personal`. That way, I work on the template in `master` and create projects from the other folder. After changes to `master`, I rebase `personal` onto it.
+I keep my settings and changes on the branch [`personal`](https://github.com/Sadret/openrct2-template/tree/personal). It is checked out in a second folder with `git worktree add ../openrct2-template-personal personal`. That way, I work on the template in `main` and create projects from the other folder. After changes to `main`, I rebase `personal` onto it.
 
 ## The Generated Project
 
