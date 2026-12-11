@@ -8,8 +8,8 @@ An OpenRCT2 plug-in.
 ## Installation
 
 1. Make sure that your OpenRCT2 version is up-to-date. You need at least version `0.5.0` or a recent development version.
-2. Download the file [`openrct2-{ID}-1.0.0.js`](https://github.com/{GITHUB_USER}/openrct2-{ID}/releases/download/v1.0.0/openrct2-{ID}-1.0.0.js) from [release 1.0.0](https://github.com/{GITHUB_USER}/openrct2-{ID}/releases/tag/v1.0.0).
-3. Save the file `openrct2-{ID}-1.0.0.js` in the `plugin` subfolder of your OpenRCT2 user directory.\
+2. Go to the [releases](https://github.com/{GITHUB_USER}/openrct2-{ID}/releases) page and download the file [`openrct2-{ID}-1.0.0.js`](https://github.com/{GITHUB_USER}/openrct2-{ID}/releases/download/v1.0.0/openrct2-{ID}-1.0.0.js) from [release 1.0.0](https://github.com/{GITHUB_USER}/openrct2-{ID}/releases/tag/v1.0.0).
+3. Save it in the `plugin` subfolder of your OpenRCT2 user directory.\
 On Windows, this is usually at `C:\Users\{User}\Documents\OpenRCT2\plugin`.\
 If you had a previous version of the {NAME} installed, make sure to delete its file from the `plugin` folder.
 4. Start OpenRCT2 and open a scenario.
@@ -20,9 +20,16 @@ If you had a previous version of the {NAME} installed, make sure to delete its f
 
 ## Planned Features
 
-## Feedback
+Subscribe to my YouTube channel to learn about upcoming features:
+[Sadret Gaming](https://www.youtube.com/channel/UCLF2DGVDbo_Od5K4MeGNTRQ/)
 
-If you find any bugs or if you have any ideas for improvements, please open an [issue on GitHub](https://github.com/{GITHUB_USER}/openrct2-{ID}/issues).
+## Feedback and More
+
+If you find any bugs or if you have any ideas for improvements, you can open an issue on GitHub or contact me on Discord: sadret.
+
+If you like this plug-in, please leave a star on GitHub.
+
+You can find my other OpenRCT2 plug-ins and tools on [sadret.github.io](https://sadret.github.io/).
 
 ## Copyright and License
 

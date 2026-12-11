@@ -5,20 +5,20 @@
 export default {
 
     // your name, for package.json, registerPlugin and the copyright notices
-    author: null,
+    author: "Sadret",
 
     // your GitHub user name, for links to the repository github.com/{githubUser}/openrct2-{ID}, its releases and issues
-    githubUser: null,
+    githubUser: "Sadret",
 
     // the plugin folder of your OpenRCT2 user directory, e.g. "C:\\Users\\Jane\\Documents\\OpenRCT2\\plugin" or "/home/jane/.config/OpenRCT2/plugin"
     // the build scripts copy the development file into this folder, see scripts
-    pluginFolder: null,
+    pluginFolder: "F:\\Dokumente\\OpenRCT2\\plugin",
 
     // helper scripts for new projects: "bat" (Windows), "sh" (Linux), "both", or null for none
     // release.bat/.sh: npm version and git push; build.bat/.sh: build and copy into pluginFolder, only if that is set
-    scripts: null,
+    scripts: "bat",
 
     // files that are excluded from git in new projects, in .git/info/exclude, e.g. ["notes.txt", "*.bat", "*.sh"]
-    gitExclude: null,
+    gitExclude: ["notes.txt", "*.bat", "*.sh"],
 
 };
