@@ -1,16 +1,18 @@
 {
     "compilerOptions": {
-        "target": "ES5",
+        // esbuild ignores the target, keep it in sync with rollup.config.js
+        "target": "ES2023",
         "module": "ESNext",
         "lib": ["ESNext"],
+        "types": ["@openrct2/types"],
         "strict": true,
-        "moduleResolution": "node",
+        "moduleResolution": "bundler",
+        // esbuild transpiles each file separately, tsc only checks types
+        "isolatedModules": true,
+        "noEmit": true,
         "esModuleInterop": true,
         "skipLibCheck": true,
         "forceConsistentCasingInFileNames": true,
-        "paths": {
-            "@src/*": ["./src/*"]
-        },
     },
     "include": [
         "./src/**/*.ts",

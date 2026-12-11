@@ -7,8 +7,8 @@ ON RELEASE:
   - package.json
   - main.ts
   - changelog
-  - rollup.config.release.js
+  - readme
 - add date to changelog
-- build release, check if working properly
+- build release, check if working properly (also updates third_party_licence.txt)
 - commit -m "release ?.?.?", push
 - add release, include release file

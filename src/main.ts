@@ -5,15 +5,14 @@
  * under the GNU General Public License version 3.
  *****************************************************************************/
 
-/// <reference path="../../OpenRCT2/distribution/openrct2.d.ts" />
-
 registerPlugin({
     name: "{ID}",
     version: "1.0.0",
     authors: ["Sadret"],
     type: "local",
     licence: "GPL-3.0",
-    minApiVersion: 0,
-    targetApiVersion: 0,
+    // API version of OpenRCT2 0.5.0
+    minApiVersion: 111,
+    targetApiVersion: 111,
     main: () => { },
 });

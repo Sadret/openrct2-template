@@ -5,6 +5,14 @@ import * as path from "path";
 import { fileURLToPath } from "url";
 
 /*
+ * Creates a new plug-in project from this template: node setup.mjs
+ *
+ * New projects get the newest minor and patch versions of all packages automatically.
+ * Major versions need manual testing, so update them in this template:
+ * run "ncu -u" here, then create a test project and run build-develop and build-release in it.
+ */
+
+/*
  * HELPER FUNCTIONS
  */
 
@@ -45,13 +53,16 @@ const newProjectDir = path.join(path.dirname(currentDir), `openrct2-${id}`);
 
 try {
 
-    // copy directory, except setup file and git repository
+    // copy directory, except setup file, git repository and files generated when testing the template
     console.log("Copying project files...");
     fs.cpSync(currentDir, newProjectDir, {
         recursive: true, filter: src => {
             switch (src) {
                 case path.join(currentDir, ".git"):
                 case path.join(currentDir, "setup.mjs"):
+                case path.join(currentDir, "node_modules"):
+                case path.join(currentDir, "build"):
+                case path.join(currentDir, "package-lock.json"):
                     return false;
                 default:
                     return true;
@@ -71,6 +82,10 @@ try {
     const gitExcludePath = path.join(newProjectDir, ".git", "info", "exclude");
     fs.appendFileSync(gitExcludePath, "*.bat\n");
     fs.appendFileSync(gitExcludePath, "notes.txt\n");
+
+    // update dependencies, but not to new major versions
+    console.log("Updating dependencies...");
+    execSync("npx npm-check-updates --upgrade --target minor", { cwd: newProjectDir, stdio: "inherit" });
 
     // install dependencies
     console.log("Installing dependencies...");
