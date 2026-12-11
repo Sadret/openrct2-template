@@ -12,12 +12,12 @@ const target = "es2023";
 // only the release file is distributed, so its preamble links to the repository for the licence texts
 const licenceFile = "./third_party_licence.txt";
 const preamble = dependencies => [
-	"// Copyright (c) {YEAR} Sadret",
+	"// Copyright (c) {YEAR} {AUTHOR}",
 	"// This software is licensed under the GNU General Public License version 3.",
 	...dependencies.map(({ name, author, license }) =>
 		`// This software uses ${name}${author ? ` by ${author.name}` : ""}, which is licensed under ${license}.`
 	),
-	`// The full text of ${dependencies.length ? "these licenses" : "the license"} can be found here: https://github.com/Sadret/openrct2-{ID}`,
+	`// The full text of ${dependencies.length ? "these licenses" : "the license"} can be found here: https://github.com/{GITHUB_USER}/openrct2-{ID}`,
 ].join("\n");
 
 // develop: npm run build-develop (rollup -c)

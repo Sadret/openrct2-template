@@ -3,7 +3,7 @@
     "version": "1.0.0",
     "private": true,
     "description": "OpenRCT2 {NAME} Plug-In",
-    "author": "Sadret",
+    "author": "{AUTHOR}",
     "license": "GPL-3.0",
     "type": "module",
     "scripts": {

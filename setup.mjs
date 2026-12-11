@@ -5,47 +5,109 @@ import * as path from "path";
 import { fileURLToPath } from "url";
 
 /*
- * Creates a new plug-in project from this template: node setup.mjs
+ * Creates a new OpenRCT2 plug-in project from the files in ./template, see readme.md.
+ *
+ * Usage: node setup.mjs [config file]
+ * The config file defaults to ./config.json.
  *
  * New projects get the newest minor and patch versions of all packages automatically.
- * Major versions need manual testing, so update them in this template:
- * run "ncu -u" here, then create a test project and run build-develop and build-release in it.
+ * Major versions need manual testing, so update them in the template:
+ * run "ncu -u" in ./template, then create a test project and run build-develop and build-release in it.
  */
+
+const repoDir = path.dirname(fileURLToPath(import.meta.url));
+const templateDir = path.join(repoDir, "template");
 
 /*
- * HELPER FUNCTIONS
+ * READ CONFIG
  */
 
-function replacePlaceholders(dir, placeholder, replacement) {
-    for (const item of fs.readdirSync(dir)) {
-        const itemPath = path.join(dir, item);
-        const stats = fs.statSync(itemPath);
+const configFile = path.resolve(process.argv[2] ?? path.join(repoDir, "config.json"));
+const config = JSON.parse(fs.readFileSync(configFile, "utf-8"));
+for (const key of Object.keys(config))
+    if (!["author", "githubUser", "pluginFolder", "customFiles"].includes(key))
+        console.warn(`Unknown setting in ${configFile}: ${key}`);
 
-        if (stats.isDirectory()) {
-            replacePlaceholders(itemPath, placeholder, replacement);
-        } else {
-            const content = fs.readFileSync(itemPath, "utf-8");
-            const updatedContent = content.replace(new RegExp(placeholder, "g"), replacement);
-            fs.writeFileSync(itemPath, updatedContent);
-        }
-    }
+// a relative path is relative to the config file
+const customDir = config.customFiles && path.resolve(path.dirname(configFile), config.customFiles);
+if (customDir && !fs.existsSync(customDir)) {
+    console.error(`The folder with custom files does not exist: ${customDir}`);
+    process.exit(1);
 }
 
 /*
- * GET PROJECT AND DIRECTORY INFORMATION
+ * GET PROJECT INFORMATION
  */
 
 const rl = readline.createInterface({
     input: process.stdin,
     output: process.stdout,
 });
-const name = await rl.question("Enter the project name (e.g. 'Scenery Manager'): ");
-const id = name.toLowerCase().replaceAll(" ", "-");
+const name = (await rl.question("Enter the project name (e.g. 'Scenery Manager'): ")).trim();
 rl.close();
 
-const filename = fileURLToPath(import.meta.url);
-const currentDir = path.dirname(filename);
-const newProjectDir = path.join(path.dirname(currentDir), `openrct2-${id}`);
+// e.g. "Scenery Manager" -> "scenery-manager"
+const id = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+if (!id) {
+    console.error("The project name must contain at least one letter or digit.");
+    process.exit(1);
+}
+
+const projectDir = path.join(path.dirname(repoDir), `openrct2-${id}`);
+if (fs.existsSync(projectDir)) {
+    console.error(`The project folder already exists: ${projectDir}`);
+    process.exit(1);
+}
+
+// a line that contains a placeholder without a value is removed
+const values = {
+    NAME: name,
+    ID: id,
+    YEAR: String(new Date().getFullYear()),
+    AUTHOR: config.author,
+    GITHUB_USER: config.githubUser,
+    PLUGIN_FOLDER: config.pluginFolder,
+};
+const placeholder = new RegExp(`\\{(${Object.keys(values).join("|")})\\}`, "g");
+
+/*
+ * HELPER FUNCTIONS
+ */
+
+// copies all files from dir into the project folder, except files that are generated when testing the template
+function copyFiles(dir) {
+    fs.cpSync(dir, projectDir, {
+        recursive: true, filter: src => {
+            switch (path.relative(dir, src)) {
+                case "node_modules":
+                case "build":
+                case "package-lock.json":
+                    return false;
+                case "build.bat":
+                    return !!config.pluginFolder;
+                default:
+                    return true;
+            }
+        },
+    });
+}
+
+function fillInPlaceholders(dir) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const file = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+            fillInPlaceholders(file);
+            continue;
+        }
+        const content = fs.readFileSync(file);
+        if (content.includes(0)) // binary file, e.g. an image
+            continue;
+        const lines = content.toString("utf-8").split("\n")
+            .filter(line => [...line.matchAll(placeholder)].every(([, key]) => values[key]))
+            .map(line => line.replace(placeholder, (_, key) => values[key]));
+        fs.writeFileSync(file, lines.join("\n"));
+    }
+}
 
 /*
  * PROJECT SETUP
@@ -53,51 +115,42 @@ const newProjectDir = path.join(path.dirname(currentDir), `openrct2-${id}`);
 
 try {
 
-    // copy directory, except setup file, git repository and files generated when testing the template
+    // copy template, then custom files, which replace template files with the same path
     console.log("Copying project files...");
-    fs.cpSync(currentDir, newProjectDir, {
-        recursive: true, filter: src => {
-            switch (src) {
-                case path.join(currentDir, ".git"):
-                case path.join(currentDir, "setup.mjs"):
-                case path.join(currentDir, "node_modules"):
-                case path.join(currentDir, "build"):
-                case path.join(currentDir, "package-lock.json"):
-                    return false;
-                default:
-                    return true;
-            }
-        }
-    });
+    copyFiles(templateDir);
+    if (customDir)
+        copyFiles(customDir);
 
     // replace placeholders
-    console.log("Setting up new project files...");
-    replacePlaceholders(newProjectDir, "{NAME}", name);
-    replacePlaceholders(newProjectDir, "{ID}", id);
-    replacePlaceholders(newProjectDir, "{YEAR}", new Date().getFullYear());
+    console.log("Filling in placeholders...");
+    fillInPlaceholders(projectDir);
 
-    // initialise git repository
+    // initialise git repository, notes.txt is for private notes and build.bat contains a local path
     console.log("Initialising git repository...");
-    execSync("git init", { cwd: newProjectDir, stdio: "inherit" });
-    const gitExcludePath = path.join(newProjectDir, ".git", "info", "exclude");
+    execSync("git init", { cwd: projectDir, stdio: "inherit" });
+    const gitExcludePath = path.join(projectDir, ".git", "info", "exclude");
     fs.appendFileSync(gitExcludePath, "*.bat\n");
     fs.appendFileSync(gitExcludePath, "notes.txt\n");
 
     // update dependencies, but not to new major versions
     console.log("Updating dependencies...");
-    execSync("npx npm-check-updates --upgrade --target minor", { cwd: newProjectDir, stdio: "inherit" });
+    execSync("npx npm-check-updates --upgrade --target minor", { cwd: projectDir, stdio: "inherit" });
 
     // install dependencies
     console.log("Installing dependencies...");
-    execSync("npm install", { cwd: newProjectDir, stdio: "inherit" });
+    execSync("npm install", { cwd: projectDir, stdio: "inherit" });
 
     // build develop
-    console.log("Building development plugin file...");
-    execSync("npm run build-develop", { cwd: newProjectDir, stdio: "inherit" });
+    console.log("Building development plug-in file...");
+    execSync("npm run build-develop", { cwd: projectDir, stdio: "inherit" });
 
     // done
-    console.log(`\nProject setup complete: ${newProjectDir}\nYou may want to add and commit now.`);
+    console.log(`\nProject setup complete: ${projectDir}`);
+    if (config.pluginFolder)
+        console.log(`Run build.bat to build the plug-in and move it into ${config.pluginFolder}.`);
+    console.log("You may want to add and commit now.");
 
 } catch (error) {
     console.error("Error during project setup:", error);
+    process.exitCode = 1;
 }
